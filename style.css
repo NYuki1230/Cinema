@@ -158,3 +158,9 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .past{margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
 .past summary{cursor:pointer;font-size:14px;color:var(--ink);font-weight:500}
 .past .cap{margin-top:12px}
+/* Log の検索と絞り込み: 間を詰め、絞り込みは同じ幅で並べる(スマホ2列、広い画面3列) */
+#qBar{padding-bottom:0}
+#filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:8px}
+#filters select,#filters .btn{width:100%;min-width:0}
+#filters .btn{grid-column:1/-1}
+@media(min-width:601px){#filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
