@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cinema &amp; Drama</title>
+<meta name="theme-color" content="#141414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cinema">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Zen+Maru+Gothic:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+
+<header class="top"><div class="bar"><h1>Cinema &amp; Drama</h1><span class="cap" id="barNote"></span></div></header>
+
+<main>
+<div id="banner" aria-live="polite"></div>
+
+<!-- ログイン -->
+<section id="auth" hidden>
+ <div class="card">
+  <h2>Sign In</h2>
+  <p class="cap">Enter your email and password.</p>
+  <form id="loginForm" class="stack" novalidate>
+   <div class="field"><label for="iEmail">Email</label><input id="iEmail" type="email" autocomplete="username" inputmode="email" required></div>
+   <div class="field"><label for="iPass">Password</label><input id="iPass" type="password" autocomplete="current-password" required></div>
+   <div class="acts"><button class="btn pri" id="bLogin" type="submit">Sign In</button></div>
+  </form>
+ </div>
+</section>
+
+<!-- アプリ本体 -->
+<div id="app" hidden>
+ <section class="sec" id="secNow" hidden>
+  <h2>In Progress</h2>
+  <div class="now" id="nowList"></div>
+ </section>
+
+ <section class="sec">
+  <h2>Overview</h2>
+  <div class="hero" id="figs"></div>
+ </section>
+
+ <section class="sec" id="log">
+  <h2>Log</h2>
+  <div class="filters"><input id="q" type="search" placeholder="Search Title" aria-label="Search Title" autocomplete="off"></div>
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+  <div class="more"><button class="btn" id="more" type="button" hidden></button></div>
+  <p class="cap" id="cnt" style="margin-top:12px"></p>
+ </section>
+
+ <section class="sec" id="insights" hidden>
+  <h2>Insights</h2>
+  <div class="two">
+   <div class="card"><h3>Views by Year</h3><p class="cap">Finished views per year. Views with no date are not counted.</p><div class="legend"><span class="lm">Movie</span><span class="ld">Drama</span></div><div class="cols" id="chViews"></div><div class="xl" id="xlViews"></div></div>
+   <div class="card"><h3>Hours by Year</h3><p class="cap">Total runtime per year. Dramas have no runtime and count as 0.</p><div class="cols" id="chHours"></div><div class="xl" id="xlHours"></div></div>
+   <div class="card"><h3>By Genre</h3><p class="cap">Top 8 genres by number of views.</p><div class="bars" id="byGenre"></div></div>
+   <div class="card"><h3>By Method</h3><p class="cap">Where you watched.</p><div class="bars" id="byMethod"></div></div>
+   <div class="card"><h3>Top Directors</h3><p class="cap">Directors with 2 or more titles.</p><div class="bars" id="byDirector"></div></div>
+  </div>
+ </section>
+
+ <section class="sec" id="forYou" hidden>
+  <div class="card"><details>
+   <summary>For You <span class="cap" id="forYouDate"></span></summary>
+   <div id="forYouBody"></div>
+  </details></div>
+ </section>
+
+ <footer class="foot">
+  <button type="button" id="bRecs">Update For You</button>
+  <span aria-hidden="true">·</span>
+  <button type="button" id="bImport">Import JSON</button>
+  <span aria-hidden="true">·</span>
+  <button type="button" id="bExport">Export JSON</button>
+  <span aria-hidden="true">·</span>
+  <button type="button" id="bOut">Sign Out</button>
+  <input type="file" id="fImport" accept="application/json,.json" hidden>
+ </footer>
+</div>
+</main>
+
+<button class="btn pri fab" id="bAdd" type="button" hidden>＋ Add Title</button>
+
+<!-- 追加・編集フォーム -->
+<dialog id="dlg">
+ <form id="viewForm" autocomplete="off" novalidate>
+  <h2 id="fTitle">Add Title</h2>
+  <div class="form">
+   <div class="field wide"><label for="iTitle">Title <span class="req">(Required)</span></label><input id="iTitle" maxlength="200" list="dlTitle" required></div>
+   <div class="field"><label for="iType">Type</label><select id="iType"><option>Movie</option><option>Drama</option></select></div>
+   <div class="field"><label for="iStatus">Status</label><select id="iStatus"><option>Finished</option><option>Watching</option><option>Dropped</option></select></div>
+   <div class="field"><label for="iDirector">Director</label><input id="iDirector" maxlength="100" list="dlDirector"></div>
+   <div class="field"><label for="iGenre">Genre</label><input id="iGenre" maxlength="40" list="dlGenre"></div>
+   <div class="field"><label for="iWatched">Watched</label><input id="iWatched" type="date" placeholder="Select date"></div>
+   <div class="field"><label for="iMethod">Method</label><select id="iMethod"><option value="">-</option><option>Theater</option><option>Netflix</option><option>Prime Video</option><option>U-NEXT</option><option>Rental</option></select></div>
+   <p class="cap wide">For a drama, record one season as one title and enter the day you finished it.</p>
+   <div class="field"><label for="iRating">Rating</label><select id="iRating"><option value="">Not Rated</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+   <div class="field"><label for="iRuntime">Runtime (min)</label><input id="iRuntime" type="number" min="1" step="1" inputmode="numeric"></div>
+   <label class="check wide"><input id="iRewatch" type="checkbox"> Rewatch</label>
+   <div class="field wide"><label for="iMemo">Memo</label><textarea id="iMemo" rows="3" maxlength="300"></textarea></div>
+  </div>
+  <datalist id="dlTitle"></datalist><datalist id="dlDirector"></datalist><datalist id="dlGenre"></datalist>
+  <div class="acts">
+   <button class="btn pri" id="bSave" type="submit">Add Title</button>
+   <button class="btn" id="bCancel" type="button">Cancel</button>
+   <button class="btn danger" id="bDelete" type="button" hidden>Delete</button>
+  </div>
+  <div id="formMsg" aria-live="polite"></div>
+ </form>
+</dialog>
+
+<!-- For You の更新(JSON を貼って保存) -->
+<dialog id="dlgRecs">
+ <form id="recsForm" autocomplete="off" novalidate>
+  <h2>Update For You</h2>
+  <p class="cap">Paste the JSON that Claude gave you.</p>
+  <div class="field" style="margin-top:16px"><label for="iRecs">JSON</label><textarea id="iRecs" rows="10" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div>
+  <div id="recsMsg" aria-live="polite"></div>
+  <div class="acts">
+   <button class="btn pri" id="bRecsSave" type="submit">Save</button>
+   <button class="btn" id="bRecsCancel" type="button">Cancel</button>
+  </div>
+ </form>
+</dialog>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
