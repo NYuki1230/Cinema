@@ -36,10 +36,6 @@
 
 <!-- アプリ本体 -->
 <div id="app" hidden>
- <section class="sec" id="secNow" hidden>
-  <h2>In Progress</h2>
-  <div class="now" id="nowList"></div>
- </section>
 
  <section class="sec">
   <h2>Overview</h2>
@@ -58,7 +54,7 @@
  <section class="sec" id="insights" hidden>
   <h2>Insights</h2>
   <div class="two">
-   <div class="card"><h3>Views by Year</h3><p class="cap">Finished views per year. Views with no date are not counted.</p><div class="legend"><span class="lm">Movie</span><span class="ld">Drama</span></div><div class="cols" id="chViews"></div><div class="xl" id="xlViews"></div></div>
+   <div class="card"><h3>Views by Year</h3><p class="cap">Views per year. Views with no date are not counted.</p><div class="legend"><span class="lm">Movie</span><span class="ld">Drama</span></div><div class="cols" id="chViews"></div><div class="xl" id="xlViews"></div></div>
    <div class="card"><h3>Hours by Year</h3><p class="cap">Total runtime per year. Dramas have no runtime and count as 0.</p><div class="cols" id="chHours"></div><div class="xl" id="xlHours"></div></div>
    <div class="card"><h3>By Genre</h3><p class="cap">Top 8 genres by number of views.</p><div class="bars" id="byGenre"></div></div>
    <div class="card"><h3>By Method</h3><p class="cap">Where you watched.</p><div class="bars" id="byMethod"></div></div>
@@ -95,7 +91,6 @@
   <div class="form">
    <div class="field wide"><label for="iTitle">Title <span class="req">(Required)</span></label><input id="iTitle" maxlength="200" list="dlTitle" required></div>
    <div class="field"><label for="iType">Type</label><select id="iType"><option>Movie</option><option>Drama</option></select></div>
-   <div class="field"><label for="iStatus">Status</label><select id="iStatus"><option>Finished</option><option>Watching</option><option>Dropped</option></select></div>
    <div class="field"><label for="iDirector">Director</label><input id="iDirector" maxlength="100" list="dlDirector"></div>
    <div class="field"><label for="iGenre">Genre</label><input id="iGenre" maxlength="40" list="dlGenre"></div>
    <div class="field"><label for="iWatched">Watched</label><input id="iWatched" type="date" placeholder="Select date"></div>

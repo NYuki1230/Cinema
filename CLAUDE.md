@@ -1,7 +1,7 @@
 # Cinema & Drama
 
 観た映画とドラマを記録する Web アプリ(PWA)。自分専用。ひな形(`../app-template`)から作り、Books と同じ見た目と構成にそろえた。
-画面は1つにまとめる(In Progress・Overview・Log・Insights・For You を縦に並べ、右下の「＋ Add Title」でフォームを開く)。アプリの文言は英語、データの中身は日本語のままでよい。
+画面は1つにまとめる(Overview・Log・Insights・For You を縦に並べ、右下の「＋ Add Title」でフォームを開く)。アプリの文言は英語、データの中身は日本語のままでよい。
 共通のルールは `Resource/App Playbook.md` に従う。ここには、このアプリだけの決めごとを書く。
 
 ## 進め方
@@ -22,18 +22,18 @@
 
 ## views テーブル
 
-`id`(text)、`user_id`、`type`(Movie / Drama)、`title`、`director`、`genre`、`watched_on`、`method`、`status`(Watching / Finished / Dropped)、`rating`(1〜5)、`runtime`(分)、`rewatch`(true / false)、`memo`、`created_at`、`updated_at`
+`id`(text)、`user_id`、`type`(Movie / Drama)、`title`、`director`、`genre`、`watched_on`、`method`、`rating`(1〜5)、`runtime`(分)、`rewatch`(true / false)、`memo`、`created_at`、`updated_at`
 
 - 旧 Artifact から移した 288 件は、id が `v001`〜`v288`。JSON の取り込みでは、同じ `id` は二重に入れない
-- 並び順: Watching を先頭に、そのあとは Watched の新しい順。日付のない記録は最後
+- 並び順: Watched の新しい順。日付のない記録は最後
 
 ## 計算と入力のルール
 
-- Watching は In Progress として扱い、年の集計とグラフに含めない。Dropped も年の集計には含めない
+- Status(観ている途中・途中でやめた)は持たない。記録はすべて観終えたものとして扱う
 - ドラマは1シーズンを1件として記録し、Watched には観終わった日を入れる
 - 再視聴は観るたびに1件追加し、Rewatch に印を付ける。新しく追加するとき、同じ作品名があれば自動で印を付ける(外せる)
 - Titles(作品数)は同じ作品名を1本として数え、Views は記録の件数で数える
-- Hours Watched は Finished の Runtime の合計。Runtime が空欄(主にドラマ)は 0
+- Hours Watched は全記録の Runtime の合計。Runtime が空欄(主にドラマ)は 0
 - 日付のない記録(Filmarks から移した 36 件)は、総数と内訳には含め、年のグラフには含めない
 - 「今日」と「今年」は日本時間で判断する
 - Title は必須。全角の括弧は半角に直して保存する

@@ -5,7 +5,7 @@ const cfg = window.APP_CONFIG || {};
 const TABLE = "views";
 const RECS = "cinema_recs";
 const APP_NAME = "Cinema & Drama";
-const FIELDS = ["type", "title", "director", "genre", "watched_on", "method", "status", "rating", "runtime", "rewatch", "memo"];
+const FIELDS = ["type", "title", "director", "genre", "watched_on", "method", "rating", "runtime", "rewatch", "memo"];
 const METHODS = ["Theater", "Netflix", "Prime Video", "U-NEXT", "Rental"];
 
 const $ = (id) => document.getElementById(id);
@@ -13,14 +13,13 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }); // 日本時間の YYYY-MM-DD
 const key = (t) => String(t || "").trim().toLowerCase();
 
-// 絞り込み。Year は観た日の年。観ている途中は Watching、日付のない記録は No Date
-const yearOf = (v) => (v.status === "Watching" ? "Watching" : v.watched_on ? v.watched_on.slice(0, 4) : "No Date");
+// 絞り込み。Year は観た日の年。日付のない記録は No Date
+const yearOf = (v) => (v.watched_on ? v.watched_on.slice(0, 4) : "No Date");
 const F = [
   { k: "type", l: "Type", get: (v) => v.type },
   { k: "genre", l: "Genre", get: (v) => v.genre },
   { k: "year", l: "Year", get: yearOf },
   { k: "method", l: "Method", get: (v) => v.method },
-  { k: "status", l: "Status", get: (v) => v.status },
   { k: "rating", l: "Rating", get: (v) => (v.rating ? String(v.rating) : "Not Rated") },
   { k: "director", l: "Director", get: (v) => v.director },
 ];
@@ -92,7 +91,7 @@ function normalize(r) {
   return {
     id: String(r.id), type: r.type === "Drama" ? "Drama" : "Movie", title: String(r.title || ""),
     director: String(r.director || ""), genre: String(r.genre || ""), watched_on: r.watched_on || "",
-    method: String(r.method || ""), status: ["Watching", "Dropped"].includes(r.status) ? r.status : "Finished",
+    method: String(r.method || ""),
     rating: r.rating ? +r.rating : 0, runtime: r.runtime ? +r.runtime : 0, rewatch: !!r.rewatch, memo: String(r.memo || ""),
     updated_at: r.updated_at || "",
   };
@@ -157,32 +156,24 @@ async function saveRecs() {
 }
 
 /* ---------- 描画 ---------- */
-// 並び順: 観ている途中を先頭に、そのあとは観た日の新しい順。日付のない記録は最後
-const rank = (v) => (v.status === "Watching" ? 0 : v.watched_on ? 1 : 2);
+// 並び順: 観た日の新しい順。日付のない記録は最後
+const rank = (v) => (v.watched_on ? 0 : 1);
 const cmp = (a, b) => rank(a) - rank(b) || (b.watched_on || "").localeCompare(a.watched_on || "") || b.id.localeCompare(a.id);
-const done = () => views.filter((v) => v.status === "Finished");
 const hours = (rows) => rows.reduce((s, v) => s + (v.runtime || 0), 0) / 60;
 
 function render() {
   $("barNote").textContent = `${views.length} Views`;
-  const now = views.filter((v) => v.status === "Watching").sort(cmp);
-  $("secNow").hidden = now.length === 0;
-  $("nowList").innerHTML = now.map((v) =>
-    `<button class="nowcard" type="button" data-id="${esc(v.id)}"><b>${esc(v.title)}</b><span class="cap">${esc(v.type)}${v.method ? " · " + esc(v.method) : ""}</span></button>`
-  ).join("");
-
-  const fin = done();
   const year = today().slice(0, 4);
   $("figs").innerHTML = [
     [views.length, "Views"],
     [new Set(views.map((v) => key(v.title))).size, "Titles"],
-    [fin.filter((v) => v.watched_on.startsWith(year)).length, "This Year"],
-    [Math.round(hours(fin)).toLocaleString("en-US"), "Hours Watched"],
+    [views.filter((v) => v.watched_on.startsWith(year)).length, "This Year"],
+    [Math.round(hours(views)).toLocaleString("en-US"), "Hours Watched"],
   ].map(([n, l]) => `<div><p class="cap">${l}</p><div class="num">${n}</div></div>`).join("");
 
   renderFilters();
   renderList();
-  renderInsights(fin);
+  renderInsights(views);
 
   const uniq = (f) => [...new Set(views.map(f).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ja")).map((a) => `<option value="${esc(a)}">`).join("");
   $("dlTitle").innerHTML = uniq((v) => v.title);
@@ -209,9 +200,9 @@ const cols = (id, xl, rows, fmt) => {
   }).join("");
   $(xl).innerHTML = rows.map(([y]) => `<span>${esc(y)}</span>`).join("");
 };
-function renderInsights(fin) {
+function renderInsights(rows) {
   $("insights").hidden = views.length === 0;
-  const dated = fin.filter((v) => v.watched_on);
+  const dated = rows.filter((v) => v.watched_on);
   const years = [...new Set(dated.map((v) => v.watched_on.slice(0, 4)))].sort();
   const inYear = (y) => dated.filter((v) => v.watched_on.startsWith(y));
   cols("chViews", "xlViews", years.map((y) => { const r = inYear(y); return [y, [r.filter((v) => v.type === "Movie").length, r.filter((v) => v.type === "Drama").length]]; }), String);
@@ -227,10 +218,9 @@ function renderInsights(fin) {
 function renderFilters() {
   const parts = F.map((f) => {
     const opts = [...new Set(views.map(f.get))].filter((o) => o !== "" && o != null);
-    const first = { year: ["Watching"], rating: [] }[f.k] || [];
     const last = { year: ["No Date"], rating: ["Not Rated"] }[f.k] || [];
     opts.sort((a, b) =>
-      first.includes(a) ? -1 : first.includes(b) ? 1 : last.includes(a) ? 1 : last.includes(b) ? -1
+      last.includes(a) ? 1 : last.includes(b) ? -1
       : f.k === "year" || f.k === "rating" ? b - a
       : f.k === "method" ? METHODS.indexOf(a) - METHODS.indexOf(b)
       : String(a).localeCompare(String(b), "ja"));
@@ -251,8 +241,8 @@ function renderList() {
   $("list").innerHTML = rs.length
     ? rs.map((v) => {
         const extra = [v.director, v.method, v.runtime ? v.runtime + " min" : "", v.rating ? "Rating " + v.rating : ""].filter(Boolean).join(" · ");
-        const right = v.status === "Watching" ? "Watching" : (v.watched_on || "-") + (v.status === "Dropped" ? "<br>Dropped" : "");
-        return `<button class="row${v.status === "Watching" ? " now1" : ""}" type="button" data-id="${esc(v.id)}"><span><span class="t">${esc(v.title)}${v.rewatch ? ' <span class="tag">Rewatch</span>' : ""}</span><span class="m"><span class="tag">${esc(v.type)}</span>${v.genre ? `<span class="tag">${esc(v.genre)}</span>` : ""}${esc(extra)}</span>${v.memo ? `<span class="m">${esc(v.memo)}</span>` : ""}</span><span class="r">${right}</span></button>`;
+        const right = v.watched_on || "-";
+        return `<button class="row" type="button" data-id="${esc(v.id)}"><span><span class="t">${esc(v.title)}${v.rewatch ? ' <span class="tag">Rewatch</span>' : ""}</span><span class="m"><span class="tag">${esc(v.type)}</span>${v.genre ? `<span class="tag">${esc(v.genre)}</span>` : ""}${esc(extra)}</span>${v.memo ? `<span class="m">${esc(v.memo)}</span>` : ""}</span><span class="r">${right}</span></button>`;
       }).join("")
     : `<p class="empty">${views.length ? "No titles match." : "Nothing yet. Tap + Add Title."}</p>`;
   $("cnt").textContent = views.length ? `${all.length} of ${views.length} Views` : "";
@@ -268,10 +258,9 @@ function openForm(id) {
   editId = it ? it.id : null;
   confirmDelete = false;
   rewatchTouched = !!it;
-  const v = it || { type: "Movie", status: "Finished", watched_on: today() };
+  const v = it || { type: "Movie", watched_on: today() };
   $("iTitle").value = v.title || "";
   $("iType").value = v.type || "Movie";
-  $("iStatus").value = v.status || "Finished";
   $("iDirector").value = v.director || "";
   $("iGenre").value = v.genre || "";
   $("iWatched").value = v.watched_on || "";
@@ -304,7 +293,7 @@ async function save(e) {
   e.preventDefault();
   if (!sb) return;
   const v = {
-    title: clean($("iTitle").value), type: $("iType").value, status: $("iStatus").value,
+    title: clean($("iTitle").value), type: $("iType").value,
     director: clean($("iDirector").value), genre: clean($("iGenre").value), watched_on: $("iWatched").value || null,
     method: $("iMethod").value, rating: $("iRating").value ? +$("iRating").value : null,
     runtime: $("iRuntime").value ? Math.round(+$("iRuntime").value) : null, rewatch: $("iRewatch").checked, memo: clean($("iMemo").value),
@@ -348,7 +337,7 @@ async function importJson(file) {
   const out = rows.filter((r) => r && r.id && r.title).map((r) => ({
     id: String(r.id), type: r.type === "Drama" ? "Drama" : "Movie", title: clean(String(r.title)),
     director: String(r.director || ""), genre: String(r.genre || ""), watched_on: dateOrNull(r.watched_on),
-    method: String(r.method || ""), status: ["Watching", "Dropped"].includes(r.status) ? r.status : "Finished",
+    method: String(r.method || ""),
     rating: [1, 2, 3, 4, 5].includes(int(r.rating)) ? int(r.rating) : null, runtime: int(r.runtime) > 0 ? int(r.runtime) : null,
     rewatch: r.rewatch === true || r.rewatch === "true", memo: clean(String(r.memo || "")),
   }));
@@ -416,7 +405,6 @@ function wireEvents() {
   });
   const open = (e) => { const t = e.target.closest("[data-id]"); if (t) openForm(t.dataset.id); };
   $("list").addEventListener("click", open);
-  $("nowList").addEventListener("click", open);
 
   $("bImport").addEventListener("click", () => $("fImport").click());
   $("fImport").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) importJson(f); });
