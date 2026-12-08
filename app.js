@@ -185,11 +185,22 @@ function render() {
 
 /* ---------- Insights ---------- */
 const desc = (a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "ja");
-const countBy = (rows, f) => Object.entries(rows.reduce((m, v) => { const k = f(v); if (k) m[k] = (m[k] || 0) + 1; return m; }, {}));
 const bars = (rows, empty) => {
   if (!rows.length) return `<p class="empty">${empty}</p>`;
   const mx = Math.max(1, ...rows.map((r) => r[1]));
   return rows.map(([k, n]) => `<div><span>${esc(k)}</span><div class="tr"><div class="fl" style="width:${(n / mx) * 100}%"></div></div><span class="v">${n}</span></div>`).join("");
+};
+// Cinema と Drama の積み上げ横棒。rows は [名前, [Cinema の数, Drama の数]]。合計の多い順に並べてから渡す
+const sbars = (rows, empty) => {
+  if (!rows.length) return `<p class="empty">${empty}</p>`;
+  const mx = Math.max(1, ...rows.map(([, p]) => p[0] + p[1]));
+  return rows.map(([k, [c, d]]) => `<div title="${esc(k)}: Cinema ${c} · Drama ${d}"><span>${esc(k)}</span><div class="tr">${c ? `<div class="fl s0" style="width:${(c / mx) * 100}%"></div>` : ""}${d ? `<div class="fl s1" style="width:${(d / mx) * 100}%"></div>` : ""}</div><span class="v">${c + d}</span></div>`).join("");
+};
+// 項目ごとに Cinema と Drama を数え、合計の多い順に並べる
+const splitBy = (rows, f) => {
+  const m = {};
+  for (const v of rows) { const k = f(v); if (k) (m[k] ||= [0, 0])[v.type === "Drama" ? 1 : 0]++; }
+  return Object.entries(m).sort((a, b) => b[1][0] + b[1][1] - (a[1][0] + a[1][1]) || String(a[0]).localeCompare(String(b[0]), "ja"));
 };
 // 縦棒。parts が2つなら、映画(下)とドラマ(上)の積み上げにする
 const cols = (id, xl, rows, fmt) => {
@@ -210,15 +221,15 @@ function renderInsights(rows) {
   const inYear = (y) => dated.filter((v) => v.watched_on.startsWith(y));
   cols("chViews", "xlViews", years.map((y) => { const r = inYear(y); return [y, [r.filter((v) => v.type === "Cinema").length, r.filter((v) => v.type === "Drama").length]]; }), String);
   cols("chHours", "xlHours", years.map((y) => [y, [hours(inYear(y))]]), (n) => Math.round(n).toLocaleString("en-US"));
-  $("byGenre").innerHTML = bars(countBy(views, (v) => v.genre).sort(desc).slice(0, 8), "No genres yet.");
-  $("byMethod").innerHTML = bars(countBy(views, (v) => v.method).sort(desc), "No methods yet.");
+  $("byGenre").innerHTML = sbars(splitBy(views, (v) => v.genre).slice(0, 8), "No genres yet.");
+  $("byMethod").innerHTML = sbars(splitBy(views, (v) => v.method), "No methods yet.");
   // 月ごと(年はまとめる)。1月から12月の順に並べ、0件の月も出す
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   $("byMonth").innerHTML = dated.length ? bars(MONTHS.map((m, i) => [m, dated.filter((v) => +v.watched_on.slice(5, 7) === i + 1).length]), "") : '<p class="empty">No dated views yet.</p>';
   // 監督は作品数(同じ作品名は1本)で数える
   const dirTitles = {};
   for (const v of views) if (v.director) (dirTitles[v.director] ||= new Set()).add(key(v.title));
-  $("byDirector").innerHTML = bars(Object.entries(dirTitles).map(([d, s]) => [d, s.size]).filter((x) => x[1] > 1).sort(desc).slice(0, 8), "No director with 2 or more titles yet.");
+  $("byDirector").innerHTML = bars(Object.entries(dirTitles).map(([d, s]) => [d, s.size]).filter((x) => x[1] > 1).sort(desc).slice(0, 12), "No director with 2 or more titles yet.");
 }
 
 function renderFilters() {
