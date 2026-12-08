@@ -149,13 +149,15 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .cols .c.s0{background:var(--grad-up);opacity:.4}
 .cols .c.s1{background:var(--grad-drama-up);opacity:.4}
 .cols>div.peak .c{opacity:1}
+/* Books と共通の「最大の年はグラデーション」より強く指定して、最大の年でもドラマを紫に保つ */
+.cols>div.peak .c.s1{background:var(--grad-drama-up)}
 /* Cinema と Drama の積み上げ横棒(By Genre・By Method) */
 .bars.st .tr{display:flex;overflow:hidden}
 .bars.st .fl{border-radius:0;opacity:.4}
 .bars.st .fl:last-child{border-radius:0 9999px 9999px 0}
 .bars.st .fl.s0{background:var(--grad)}
 .bars.st .fl.s1{background:var(--grad-drama)}
-.bars.st>div:first-child .fl{opacity:1}
+.bars.st>div.peak .fl{opacity:1}
 /* 年ごとのグラフ2つ(Views・Hours)は、説明文の行数が違っても棒の位置がそろうよう、グラフを下に寄せる */
 .card.chart{display:flex;flex-direction:column}
 .card.chart .cols{margin-top:auto}
