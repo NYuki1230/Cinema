@@ -204,7 +204,7 @@ const cols = (id, xl, rows, fmt) => {
   const mx = Math.max(1, ...tot);
   const top = tot.lastIndexOf(Math.max(...tot)); // 最大の年(同数なら新しい年)だけ、グラデーションにする
   $(id).innerHTML = rows.map(([y, p], i) => {
-    const title = p.length > 1 ? ` title="${esc(y)}: Cinema ${p[0]} · Drama ${p[1]}"` : "";
+    const title = p.length > 1 ? ` title="${esc(y)}: Cinema ${fmt(p[0])} · Drama ${fmt(p[1])}"` : "";
     const segs = p.map((n, j) => (n ? `<div class="c s${j}" style="height:${(n / mx) * 85}%"></div>` : "")).reverse().join("");
     return `<div${title}${i === top ? ' class="peak"' : ""}><span class="v">${fmt(tot[i])}</span>${segs || '<div class="c" style="height:0"></div>'}</div>`;
   }).join("");
@@ -216,7 +216,7 @@ function renderInsights(rows) {
   const years = [...new Set(dated.map((v) => v.watched_on.slice(0, 4)))].sort();
   const inYear = (y) => dated.filter((v) => v.watched_on.startsWith(y));
   cols("chViews", "xlViews", years.map((y) => { const r = inYear(y); return [y, [r.filter((v) => v.type === "Cinema").length, r.filter((v) => v.type === "Drama").length]]; }), String);
-  cols("chHours", "xlHours", years.map((y) => [y, [hours(inYear(y))]]), (n) => Math.round(n).toLocaleString("en-US"));
+  cols("chHours", "xlHours", years.map((y) => { const r = inYear(y); return [y, [hours(r.filter((v) => v.type === "Cinema")), hours(r.filter((v) => v.type === "Drama"))]]; }), (n) => Math.round(n).toLocaleString("en-US"));
   $("byGenre").innerHTML = sbars(splitBy(views, (v) => v.genre).slice(0, 8), "No genres yet.");
   $("byMethod").innerHTML = sbars(splitBy(views, (v) => v.method), "No methods yet.");
   // 月ごと(年はまとめる)。1月から12月の順に並べ、0件の月も出す

@@ -39,12 +39,13 @@
 - Title は必須。全角の括弧は半角に直して保存する
 - Method は Theater / Netflix / Prime Video / U-NEXT / Rental
 - Type は Cinema / Drama(261208 に Movie から Cinema へ変更)。古い書き出しファイルや For You の Movie は Cinema として扱う
-- Insights は2列で6枚(Views by Year・Hours by Year・By Genre・By Method・Top Directors・By Month)。枚数は偶数にそろえる
+- Insights は2列で6枚(Views by Year・Hours by Year・By Genre・By Method・Top Directors・By Month)。枚数は偶数にそろえる。各グラフのタイトルの下に説明文は付けない
 - 映画とドラマ、ジャンルは色分けせず、文字のラベルで示す。Cinema と Drama を分けるグラフ(Views by Year・Hours by Year・By Genre・By Method)だけ、凡例付きで色を使う。Cinema は青、Drama は紫のグラデーション。各グラフで一番多い項目(最大の年、横棒の1行目)だけ濃く、ほかは同じ色を薄く(40%)する
 - Top Directors(12位まで)と By Month は Cinema と Drama を分けず、Books と同じく1位だけグラデーション
 
 ## For You
 
-- `cinema_recs` の1行に JSON で置く。形は `{ "items": [{ "title", "type", "genre", "reason" }], "facts": [...], "guesses": [...] }`
-- アプリ下の「Update For You」に貼って保存する。保存すると、前のおすすめは `history` に回る(12回分まで)
-- ログにある作品と、過去におすすめした作品は除く。推測は推測として書く(Inferred (Unverified))
+- `cinema_recs` の1行に JSON で置く。形は `{ "items": [{ "title", "type", "genre", "reason" }], "facts": [...] }`。items が Picks、facts が What I noticed として出る(Books と同じ)
+- アプリ下の「Update For You」に貼って保存する。保存すると前の内容は上書きされ、アプリには残らない
+- ログにある作品と、過去におすすめした作品は除く。過去のおすすめは `../../Data/Cinema For You History.md` に日付ごとに控える(公開リポジトリには置かない)
+- 推測は推測として書く。推測はアプリには表示せず、チャットで伝える
