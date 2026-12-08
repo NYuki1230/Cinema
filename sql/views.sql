@@ -3,7 +3,7 @@
 create table public.views (
   id         text primary key default gen_random_uuid()::text,
   user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  type       text not null default 'Movie' check (type in ('Movie', 'Drama')),
+  type       text not null default 'Cinema' check (type in ('Cinema', 'Drama')),
   title      text not null,
   director   text not null default '',
   genre      text not null default '',

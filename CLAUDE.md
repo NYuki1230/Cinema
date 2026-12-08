@@ -22,7 +22,7 @@
 
 ## views テーブル
 
-`id`(text)、`user_id`、`type`(Movie / Drama)、`title`、`director`、`genre`、`watched_on`、`method`、`rating`(1〜5)、`runtime`(分)、`rewatch`(true / false)、`memo`、`created_at`、`updated_at`
+`id`(text)、`user_id`、`type`(Cinema / Drama)、`title`、`director`、`genre`、`watched_on`、`method`、`rating`(1〜5)、`runtime`(分)、`rewatch`(true / false)、`memo`、`created_at`、`updated_at`
 
 - 旧 Artifact から移した 288 件は、id が `v001`〜`v288`。JSON の取り込みでは、同じ `id` は二重に入れない
 - 並び順: Watched の新しい順。日付のない記録は最後
@@ -38,7 +38,7 @@
 - 「今日」と「今年」は日本時間で判断する
 - Title は必須。全角の括弧は半角に直して保存する
 - Method は Theater / Netflix / Prime Video / U-NEXT / Rental
-- Type のデータは Movie / Drama のまま。画面では Movie を Cinema と表示する
+- Type は Cinema / Drama(261208 に Movie から Cinema へ変更)。古い書き出しファイルや For You の Movie は Cinema として扱う
 - Insights は2列で6枚(Views by Year・Hours by Year・By Genre・By Method・Top Directors・By Month)。枚数は偶数にそろえる
 - 映画とドラマ、ジャンルは色分けせず、文字のラベルで示す。年ごとのグラフ(Views・Hours)だけ凡例付きで色を使う。ふだんは映画が明るい灰色、ドラマが暗い灰色。最大の年だけ、映画は青、ドラマは紫のグラデーションで強調する
 

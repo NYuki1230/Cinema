@@ -12,13 +12,13 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }); // 日本時間の YYYY-MM-DD
 const key = (t) => String(t || "").trim().toLowerCase();
-// データの type は Movie のまま。画面では Cinema と表示する
+// 古いデータ(書き出しファイルや For You)の Movie は、Cinema として扱う
 const typeLabel = (t) => (t === "Movie" ? "Cinema" : t);
 
 // 絞り込み。Year は観た日の年。日付のない記録は No Date
 const yearOf = (v) => (v.watched_on ? v.watched_on.slice(0, 4) : "No Date");
 const F = [
-  { k: "type", l: "Type", get: (v) => typeLabel(v.type) },
+  { k: "type", l: "Type", get: (v) => v.type },
   { k: "genre", l: "Genre", get: (v) => v.genre },
   { k: "year", l: "Year", get: yearOf },
   { k: "method", l: "Method", get: (v) => v.method },
@@ -91,7 +91,7 @@ function leave() {
 /* ---------- 読み込み ---------- */
 function normalize(r) {
   return {
-    id: String(r.id), type: r.type === "Drama" ? "Drama" : "Movie", title: String(r.title || ""),
+    id: String(r.id), type: r.type === "Drama" ? "Drama" : "Cinema", title: String(r.title || ""),
     director: String(r.director || ""), genre: String(r.genre || ""), watched_on: r.watched_on || "",
     method: String(r.method || ""),
     rating: r.rating ? +r.rating : 0, runtime: r.runtime ? +r.runtime : 0, rewatch: !!r.rewatch, memo: String(r.memo || ""),
@@ -208,7 +208,7 @@ function renderInsights(rows) {
   const dated = rows.filter((v) => v.watched_on);
   const years = [...new Set(dated.map((v) => v.watched_on.slice(0, 4)))].sort();
   const inYear = (y) => dated.filter((v) => v.watched_on.startsWith(y));
-  cols("chViews", "xlViews", years.map((y) => { const r = inYear(y); return [y, [r.filter((v) => v.type === "Movie").length, r.filter((v) => v.type === "Drama").length]]; }), String);
+  cols("chViews", "xlViews", years.map((y) => { const r = inYear(y); return [y, [r.filter((v) => v.type === "Cinema").length, r.filter((v) => v.type === "Drama").length]]; }), String);
   cols("chHours", "xlHours", years.map((y) => [y, [hours(inYear(y))]]), (n) => Math.round(n).toLocaleString("en-US"));
   $("byGenre").innerHTML = bars(countBy(views, (v) => v.genre).sort(desc).slice(0, 8), "No genres yet.");
   $("byMethod").innerHTML = bars(countBy(views, (v) => v.method).sort(desc), "No methods yet.");
@@ -248,7 +248,7 @@ function renderList() {
     ? rs.map((v) => {
         const extra = [v.director, v.method, v.runtime ? v.runtime + " min" : "", v.rating ? "Rating " + v.rating : ""].filter(Boolean).join(" · ");
         const right = v.watched_on || "-";
-        return `<button class="row" type="button" data-id="${esc(v.id)}"><span><span class="t">${esc(v.title)}${v.rewatch ? ' <span class="tag">Rewatch</span>' : ""}</span><span class="m"><span class="tag">${esc(typeLabel(v.type))}</span>${v.genre ? `<span class="tag">${esc(v.genre)}</span>` : ""}${esc(extra)}</span>${v.memo ? `<span class="m">${esc(v.memo)}</span>` : ""}</span><span class="r">${right}</span></button>`;
+        return `<button class="row" type="button" data-id="${esc(v.id)}"><span><span class="t">${esc(v.title)}${v.rewatch ? ' <span class="tag">Rewatch</span>' : ""}</span><span class="m"><span class="tag">${esc(v.type)}</span>${v.genre ? `<span class="tag">${esc(v.genre)}</span>` : ""}${esc(extra)}</span>${v.memo ? `<span class="m">${esc(v.memo)}</span>` : ""}</span><span class="r">${right}</span></button>`;
       }).join("")
     : `<p class="empty">${views.length ? "No titles match." : "Nothing yet. Tap + Add Title."}</p>`;
   $("cnt").textContent = views.length ? `${all.length} of ${views.length} Views` : "";
@@ -264,9 +264,9 @@ function openForm(id) {
   editId = it ? it.id : null;
   confirmDelete = false;
   rewatchTouched = !!it;
-  const v = it || { type: "Movie", watched_on: today() };
+  const v = it || { type: "Cinema", watched_on: today() };
   $("iTitle").value = v.title || "";
-  $("iType").value = v.type || "Movie";
+  $("iType").value = v.type || "Cinema";
   $("iDirector").value = v.director || "";
   $("iGenre").value = v.genre || "";
   $("iWatched").value = v.watched_on || "";
@@ -341,7 +341,7 @@ async function importJson(file) {
     if (!Array.isArray(rows)) throw new Error("no views");
   } catch { banner(msg("err", "Couldn't read the file.", "Choose a Cinema & Drama JSON file.")); return; }
   const out = rows.filter((r) => r && r.id && r.title).map((r) => ({
-    id: String(r.id), type: r.type === "Drama" ? "Drama" : "Movie", title: clean(String(r.title)),
+    id: String(r.id), type: r.type === "Drama" ? "Drama" : "Cinema", title: clean(String(r.title)),
     director: String(r.director || ""), genre: String(r.genre || ""), watched_on: dateOrNull(r.watched_on),
     method: String(r.method || ""),
     rating: [1, 2, 3, 4, 5].includes(int(r.rating)) ? int(r.rating) : null, runtime: int(r.runtime) > 0 ? int(r.runtime) : null,
