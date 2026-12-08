@@ -38,7 +38,9 @@
 - 「今日」と「今年」は日本時間で判断する
 - Title は必須。全角の括弧は半角に直して保存する
 - Method は Theater / Netflix / Prime Video / U-NEXT / Rental
-- 映画とドラマ、ジャンルは色分けせず、文字のラベルで示す。グラフの積み上げだけ、凡例付きで2色(映画はグラデーション、ドラマは灰色)
+- Type のデータは Movie / Drama のまま。画面では Movie を Cinema と表示する
+- Insights は2列で6枚(Views by Year・Hours by Year・By Genre・By Method・Top Directors・By Month)。枚数は偶数にそろえる
+- 映画とドラマ、ジャンルは色分けせず、文字のラベルで示す。年ごとのグラフ(Views・Hours)だけ凡例付きで色を使う。ふだんは映画が明るい灰色、ドラマが暗い灰色。最大の年だけ、映画は青、ドラマは紫のグラデーションで強調する
 
 ## For You
 

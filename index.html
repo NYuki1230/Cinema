@@ -54,11 +54,12 @@
  <section class="sec" id="insights" hidden>
   <h2>Insights</h2>
   <div class="two">
-   <div class="card"><h3>Views by Year</h3><p class="cap">Views per year. Views with no date are not counted.</p><div class="legend"><span class="lm">Movie</span><span class="ld">Drama</span></div><div class="cols" id="chViews"></div><div class="xl" id="xlViews"></div></div>
-   <div class="card"><h3>Hours by Year</h3><p class="cap">Total runtime per year. Dramas have no runtime and count as 0.</p><div class="cols" id="chHours"></div><div class="xl" id="xlHours"></div></div>
+   <div class="card chart"><h3>Views by Year</h3><p class="cap">Views per year. Views with no date are not counted.</p><div class="legend"><span class="lm">Cinema</span><span class="ld">Drama</span></div><div class="cols" id="chViews"></div><div class="xl" id="xlViews"></div></div>
+   <div class="card chart"><h3>Hours by Year</h3><p class="cap">Total runtime per year. Dramas have no runtime and count as 0.</p><div class="legend"><span class="lm">Cinema</span></div><div class="cols" id="chHours"></div><div class="xl" id="xlHours"></div></div>
    <div class="card"><h3>By Genre</h3><p class="cap">Top 8 genres by number of views.</p><div class="bars" id="byGenre"></div></div>
    <div class="card"><h3>By Method</h3><p class="cap">Where you watched.</p><div class="bars" id="byMethod"></div></div>
    <div class="card"><h3>Top Directors</h3><p class="cap">Directors with 2 or more titles.</p><div class="bars" id="byDirector"></div></div>
+   <div class="card"><h3>By Month</h3><p class="cap">Views per month, all years combined. Views with no date are not counted.</p><div class="bars" id="byMonth"></div></div>
   </div>
  </section>
 
@@ -90,7 +91,7 @@
   <h2 id="fTitle">Add Title</h2>
   <div class="form">
    <div class="field wide"><label for="iTitle">Title <span class="req">(Required)</span></label><input id="iTitle" maxlength="200" list="dlTitle" required></div>
-   <div class="field"><label for="iType">Type</label><select id="iType"><option>Movie</option><option>Drama</option></select></div>
+   <div class="field"><label for="iType">Type</label><select id="iType"><option value="Movie">Cinema</option><option>Drama</option></select></div>
    <div class="field"><label for="iDirector">Director</label><input id="iDirector" maxlength="100" list="dlDirector"></div>
    <div class="field"><label for="iGenre">Genre</label><input id="iGenre" maxlength="40" list="dlGenre"></div>
    <div class="field"><label for="iWatched">Watched</label><input id="iWatched" type="date" placeholder="Select date"></div>

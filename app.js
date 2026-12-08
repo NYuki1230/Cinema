@@ -12,11 +12,13 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }); // 日本時間の YYYY-MM-DD
 const key = (t) => String(t || "").trim().toLowerCase();
+// データの type は Movie のまま。画面では Cinema と表示する
+const typeLabel = (t) => (t === "Movie" ? "Cinema" : t);
 
 // 絞り込み。Year は観た日の年。日付のない記録は No Date
 const yearOf = (v) => (v.watched_on ? v.watched_on.slice(0, 4) : "No Date");
 const F = [
-  { k: "type", l: "Type", get: (v) => v.type },
+  { k: "type", l: "Type", get: (v) => typeLabel(v.type) },
   { k: "genre", l: "Genre", get: (v) => v.genre },
   { k: "year", l: "Year", get: yearOf },
   { k: "method", l: "Method", get: (v) => v.method },
@@ -119,7 +121,7 @@ async function loadRecs() {
   if (!recs) return;
   const list = (arr) => (arr || []).map((t) => `<li>${esc(t)}</li>`).join("");
   const picks = (items) => (items || []).map((i) =>
-    `<div class="rec"><b>${esc(i.title)}</b><span class="m">${i.type ? `<span class="tag">${esc(i.type)}</span>` : ""}${i.genre ? `<span class="tag">${esc(i.genre)}</span>` : ""}</span>${i.reason ? `<p>${esc(i.reason)}</p>` : ""}</div>`).join("");
+    `<div class="rec"><b>${esc(i.title)}</b><span class="m">${i.type ? `<span class="tag">${esc(typeLabel(i.type))}</span>` : ""}${i.genre ? `<span class="tag">${esc(i.genre)}</span>` : ""}</span>${i.reason ? `<p>${esc(i.reason)}</p>` : ""}</div>`).join("");
   const hist = (recs.history || []).filter((h) => h && (h.items || []).length);
   $("forYouBody").innerHTML =
     ((recs.items || []).length ? `<h3>Picks</h3>${picks(recs.items)}` : "") +
@@ -195,7 +197,7 @@ const cols = (id, xl, rows, fmt) => {
   const mx = Math.max(1, ...tot);
   const top = tot.lastIndexOf(Math.max(...tot)); // 最大の年(同数なら新しい年)だけ、グラデーションにする
   $(id).innerHTML = rows.map(([y, p], i) => {
-    const title = p.length > 1 ? ` title="${esc(y)}: Movie ${p[0]} · Drama ${p[1]}"` : "";
+    const title = p.length > 1 ? ` title="${esc(y)}: Cinema ${p[0]} · Drama ${p[1]}"` : "";
     const segs = p.map((n, j) => (n ? `<div class="c s${j}" style="height:${(n / mx) * 85}%"></div>` : "")).reverse().join("");
     return `<div${title}${i === top ? ' class="peak"' : ""}><span class="v">${fmt(tot[i])}</span>${segs || '<div class="c" style="height:0"></div>'}</div>`;
   }).join("");
@@ -210,6 +212,9 @@ function renderInsights(rows) {
   cols("chHours", "xlHours", years.map((y) => [y, [hours(inYear(y))]]), (n) => Math.round(n).toLocaleString("en-US"));
   $("byGenre").innerHTML = bars(countBy(views, (v) => v.genre).sort(desc).slice(0, 8), "No genres yet.");
   $("byMethod").innerHTML = bars(countBy(views, (v) => v.method).sort(desc), "No methods yet.");
+  // 月ごと(年はまとめる)。1月から12月の順に並べ、0件の月も出す
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  $("byMonth").innerHTML = dated.length ? bars(MONTHS.map((m, i) => [m, dated.filter((v) => +v.watched_on.slice(5, 7) === i + 1).length]), "") : '<p class="empty">No dated views yet.</p>';
   // 監督は作品数(同じ作品名は1本)で数える
   const dirTitles = {};
   for (const v of views) if (v.director) (dirTitles[v.director] ||= new Set()).add(key(v.title));
@@ -243,7 +248,7 @@ function renderList() {
     ? rs.map((v) => {
         const extra = [v.director, v.method, v.runtime ? v.runtime + " min" : "", v.rating ? "Rating " + v.rating : ""].filter(Boolean).join(" · ");
         const right = v.watched_on || "-";
-        return `<button class="row" type="button" data-id="${esc(v.id)}"><span><span class="t">${esc(v.title)}${v.rewatch ? ' <span class="tag">Rewatch</span>' : ""}</span><span class="m"><span class="tag">${esc(v.type)}</span>${v.genre ? `<span class="tag">${esc(v.genre)}</span>` : ""}${esc(extra)}</span>${v.memo ? `<span class="m">${esc(v.memo)}</span>` : ""}</span><span class="r">${right}</span></button>`;
+        return `<button class="row" type="button" data-id="${esc(v.id)}"><span><span class="t">${esc(v.title)}${v.rewatch ? ' <span class="tag">Rewatch</span>' : ""}</span><span class="m"><span class="tag">${esc(typeLabel(v.type))}</span>${v.genre ? `<span class="tag">${esc(v.genre)}</span>` : ""}${esc(extra)}</span>${v.memo ? `<span class="m">${esc(v.memo)}</span>` : ""}</span><span class="r">${right}</span></button>`;
       }).join("")
     : `<p class="empty">${views.length ? "No titles match." : "Nothing yet. Tap + Add Title."}</p>`;
   $("cnt").textContent = views.length ? `${all.length} of ${views.length} Views` : "";
