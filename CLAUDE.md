@@ -24,7 +24,7 @@
 
 `id`(text)、`user_id`、`type`(Cinema / Drama)、`title`、`director`、`genre`、`watched_on`、`method`、`rating`(1〜5)、`runtime`(分)、`rewatch`(true / false)、`memo`、`created_at`、`updated_at`
 
-- 旧 Artifact から移した 288 件は、id が `v001`〜`v288`。JSON の取り込みでは、同じ `id` は二重に入れない
+- 旧 Artifact から移した 288 件は、id が `v001`〜`v288`
 - 並び順: Watched の新しい順。日付のない記録は最後
 
 ## 計算と入力のルール

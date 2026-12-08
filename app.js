@@ -333,33 +333,7 @@ async function remove() {
   banner(msg("ok", "Deleted.", it ? it.title : ""));
 }
 
-/* ---------- JSON の読み込み・書き出し ---------- */
-const int = (x) => { const n = parseInt(x, 10); return Number.isFinite(n) ? n : null; };
-const dateOrNull = (x) => (/^\d{4}-\d{2}-\d{2}$/.test(String(x || "")) ? x : null);
-
-async function importJson(file) {
-  let rows;
-  try {
-    const j = JSON.parse(await file.text());
-    rows = Array.isArray(j) ? j : j.views;
-    if (!Array.isArray(rows)) throw new Error("no views");
-  } catch { banner(msg("err", "Couldn't read the file.", "Choose a Cinema & Drama JSON file.")); return; }
-  const out = rows.filter((r) => r && r.id && r.title).map((r) => ({
-    id: String(r.id), type: r.type === "Drama" ? "Drama" : "Cinema", title: clean(String(r.title)),
-    director: String(r.director || ""), genre: String(r.genre || ""), watched_on: dateOrNull(r.watched_on),
-    method: String(r.method || ""),
-    rating: [1, 2, 3, 4, 5].includes(int(r.rating)) ? int(r.rating) : null, runtime: int(r.runtime) > 0 ? int(r.runtime) : null,
-    rewatch: r.rewatch === true || r.rewatch === "true", memo: clean(String(r.memo || "")),
-  }));
-  if (!out.length) { banner(msg("err", "Nothing to import.")); return; }
-  if (!confirm(`Import ${out.length} views? Views with an existing id are skipped.`)) return;
-  if (!navigator.onLine) { banner(offlineMsg()); return; }
-  const { data, error } = await sb.from(TABLE).upsert(out, { onConflict: "id", ignoreDuplicates: true }).select("id");
-  if (error) { banner(msg("err", "Couldn't import.", "Try again.")); return; }
-  await load();
-  banner(msg("ok", `Imported ${data.length} views.`, `Skipped ${out.length - data.length} already in the log.`));
-}
-
+/* ---------- JSON の書き出し ---------- */
 function exportJson() {
   const d = today();
   const body = { exported_at: d, source: APP_NAME, views: views.map((v) => ({ id: v.id, ...Object.fromEntries(FIELDS.map((k) => [k, k === "rating" || k === "runtime" ? v[k] || null : k === "watched_on" ? v[k] || null : v[k]])) })) };
@@ -416,8 +390,6 @@ function wireEvents() {
   const open = (e) => { const t = e.target.closest("[data-id]"); if (t) openForm(t.dataset.id); };
   $("list").addEventListener("click", open);
 
-  $("bImport").addEventListener("click", () => $("fImport").click());
-  $("fImport").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) importJson(f); });
   $("bExport").addEventListener("click", exportJson);
   $("bOut").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); });
 
