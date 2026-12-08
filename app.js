@@ -193,10 +193,11 @@ const bars = (rows, empty) => {
 const cols = (id, xl, rows, fmt) => {
   const tot = rows.map(([, p]) => p.reduce((s, n) => s + n, 0));
   const mx = Math.max(1, ...tot);
+  const top = tot.lastIndexOf(Math.max(...tot)); // 最大の年(同数なら新しい年)だけ、グラデーションにする
   $(id).innerHTML = rows.map(([y, p], i) => {
     const title = p.length > 1 ? ` title="${esc(y)}: Movie ${p[0]} · Drama ${p[1]}"` : "";
     const segs = p.map((n, j) => (n ? `<div class="c s${j}" style="height:${(n / mx) * 85}%"></div>` : "")).reverse().join("");
-    return `<div${title}><span class="v">${fmt(tot[i])}</span>${segs || '<div class="c" style="height:0"></div>'}</div>`;
+    return `<div${title}${i === top ? ' class="peak"' : ""}><span class="v">${fmt(tot[i])}</span>${segs || '<div class="c" style="height:0"></div>'}</div>`;
   }).join("");
   $(xl).innerHTML = rows.map(([y]) => `<span>${esc(y)}</span>`).join("");
 };

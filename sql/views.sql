@@ -9,7 +9,6 @@ create table public.views (
   genre      text not null default '',
   watched_on date,
   method     text not null default '',
-  status     text not null default 'Finished' check (status in ('Watching', 'Finished', 'Dropped')),
   rating     smallint check (rating between 1 and 5),
   runtime    integer check (runtime > 0),
   rewatch    boolean not null default false,
