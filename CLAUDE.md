@@ -10,7 +10,6 @@
 - 見た目は `design/Revolut.md`(暗いモノクロ)に従う。`style.css` は Books と同じものに、このアプリの分を末尾に足している
 - ビルド不要の HTML・CSS・JavaScript で作る(GitHub Pages でそのまま動く形)
 - ファイルの削除と GitHub への公開は、実行前に必ず私に確認する
-- 仕様の原本は Vault の `20_Projects/Cinema & Drama/Spec_261204.md`。仕様を変えるときは、先に仕様書を直す
 
 ## データと鍵
 
