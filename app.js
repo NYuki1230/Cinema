@@ -122,16 +122,13 @@ async function loadRecs() {
   const list = (arr) => (arr || []).map((t) => `<li>${esc(t)}</li>`).join("");
   const picks = (items) => (items || []).map((i) =>
     `<div class="rec"><b>${esc(i.title)}</b><span class="m">${i.type ? `<span class="tag">${esc(typeLabel(i.type))}</span>` : ""}${i.genre ? `<span class="tag">${esc(i.genre)}</span>` : ""}</span>${i.reason ? `<p>${esc(i.reason)}</p>` : ""}</div>`).join("");
-  const hist = (recs.history || []).filter((h) => h && (h.items || []).length);
   $("forYouBody").innerHTML =
     ((recs.items || []).length ? `<h3>Picks</h3>${picks(recs.items)}` : "") +
-    ((recs.facts || []).length ? `<h3>From the Log</h3><ul>${list(recs.facts)}</ul>` : "") +
-    ((recs.guesses || []).length ? `<h3>Inferred (Unverified)</h3><ul>${list(recs.guesses)}</ul>` : "") +
-    (hist.length ? `<details class="past"><summary>Past Recommendations</summary>${hist.map((h) => `<p class="cap">${esc(h.updated || "")}</p>${picks(h.items)}`).join("")}</details>` : "");
+    ((recs.facts || []).length ? `<h3>What I noticed</h3><ul>${list(recs.facts)}</ul>` : "");
   $("forYouDate").textContent = `Updated ${recs.updated_on}`;
 }
 
-// 貼り付けた JSON を保存する。形が違うときは、保存せずに理由を出す。前のおすすめは history に回す。
+// 貼り付けた JSON を保存する。形が違うときは、保存せずに理由を出す。推測と履歴は保存しない(Books と同じ)。
 function parseRecs(text) {
   let c;
   try { c = JSON.parse(text); } catch { return { error: "This is not valid JSON.", hint: "Paste the whole text Claude gave you, from { to }." }; }
@@ -139,8 +136,8 @@ function parseRecs(text) {
   if (!Array.isArray(c.items) || !c.items.length) return { error: "No items found.", hint: '"items" must be a list with at least one title.' };
   const bad = c.items.findIndex((i) => !i || !i.title || !i.reason);
   if (bad >= 0) return { error: `Item ${bad + 1} is incomplete.`, hint: "Each item needs title and reason." };
-  for (const k of ["facts", "guesses"]) if (c[k] != null && !Array.isArray(c[k])) return { error: `"${k}" must be a list.`, hint: 'Use [ "...", "..." ].' };
-  return { content: { items: c.items, facts: c.facts || [], guesses: c.guesses || [] } };
+  if (c.facts != null && !Array.isArray(c.facts)) return { error: '"facts" must be a list.', hint: 'Use [ "...", "..." ].' };
+  return { content: { items: c.items, facts: c.facts || [] } };
 }
 async function saveRecs() {
   const r = parseRecs($("iRecs").value);
@@ -148,8 +145,7 @@ async function saveRecs() {
   if (!navigator.onLine) { $("recsMsg").innerHTML = offlineMsg(); return; }
   const { data: u } = await sb.auth.getUser();
   if (!u || !u.user) { $("recsMsg").innerHTML = msg("err", "You're signed out.", "Sign in again."); return; }
-  const history = recs ? [{ updated: recs.updated_on, items: recs.items || [] }, ...(recs.history || [])].slice(0, 12) : [];
-  const { error } = await sb.from(RECS).upsert({ user_id: u.user.id, content: { ...r.content, history }, updated_on: today() }, { onConflict: "user_id" });
+  const { error } = await sb.from(RECS).upsert({ user_id: u.user.id, content: r.content, updated_on: today() }, { onConflict: "user_id" });
   if (error) { $("recsMsg").innerHTML = msg("err", "Couldn't save.", "Try again. If it keeps happening, run sql/cinema_recs.sql in Supabase."); return; }
   $("dlgRecs").close();
   await loadRecs();
